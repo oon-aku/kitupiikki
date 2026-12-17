@@ -17,9 +17,9 @@ linux {
 windows {
  #   DEFINES += USE_ZIPLIB
  #   LIBS += -lzip
-    LIBS += -L$$PWD/../../../../openjpeg-v2.5.0-windows-x64/openjpeg-v2.5.0-windows-x64/lib/ -lopenjp2
-    INCLUDEPATH += $$PWD/../../../../openjpeg-v2.5.0-windows-x64/openjpeg-v2.5.0-windows-x64/include
-    DEPENDPATH += $$PWD/../../../../openjpeg-v2.5.0-windows-x64/openjpeg-v2.5.0-windows-x64/include
+    LIBS += -LC:/Users/aqula/Documents/Devausta/openjpeg-v2.5.0-windows-x64/lib/ -lopenjp2
+    INCLUDEPATH += C:/Users/aqula/Documents/Devausta/openjpeg-v2.5.0-windows-x64/include
+    DEPENDPATH += C:/Users/aqula/Documents/Devausta/openjpeg-v2.5.0-windows-x64/include
     LIBS += -lbcrypt
 
 

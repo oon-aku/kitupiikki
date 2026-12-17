@@ -37,13 +37,19 @@ SelausModel::SelausModel(QObject *parent) :
 
 }
 
-int SelausModel::rowCount(const QModelIndex & /* parent */) const
+int SelausModel::rowCount(const QModelIndex &parent) const
 {
+    if (parent.isValid())
+        return 0;
+
     return rivit_.count();
 }
 
-int SelausModel::columnCount(const QModelIndex & /* parent */) const
+int SelausModel::columnCount(const QModelIndex &parent) const
 {
+    if (parent.isValid())
+        return 0;
+
     return 9;
 }
 
@@ -83,7 +89,9 @@ QVariant SelausModel::headerData(int section, Qt::Orientation orientation, int r
 
 QVariant SelausModel::data(const QModelIndex &index, int role) const
 {
-    if( !index.isValid())
+    if( !index.isValid() || index.model() != this || index.parent().isValid() ||
+            index.row() >= rowCount(QModelIndex()) ||
+            index.column() >= columnCount(QModelIndex()))
         return QVariant();
 
     return rivit_.at(index.row()).data(index.column(), role, index.row() % 2 == 1);
@@ -127,12 +135,12 @@ void SelausModel::lataaSqlite(SQLiteModel* sqlite, const QDate &alkaa, const QDa
 
 int SelausModel::tili(int rivi) const
 {
-    return rivit_[rivi].getTili();
+    return rivi >= 0 && rivi < rivit_.size() ? rivit_.at(rivi).getTili() : -1;
 }
 
 QString SelausModel::etsiTeksti(int rivi) const
 {
-    return rivit_[rivi].getEtsi();
+    return rivi >= 0 && rivi < rivit_.size() ? rivit_.at(rivi).getEtsi() : QString();
 }
 
 QList<int> SelausModel::tiliLista() const

@@ -43,8 +43,12 @@ void SelausProxyModel::etsi(const QString &teksti)
     }
 }
 
-bool SelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex & /*source_parent */) const
+bool SelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
 {
+    if (source_parent.isValid() || source_row < 0 ||
+            source_row >= model_->rowCount(QModelIndex()))
+        return false;
+
     if( tiliSuodatus_ > -1) {
         if( model_->tili(source_row) != tiliSuodatus_)
             return false;
