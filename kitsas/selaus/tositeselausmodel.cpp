@@ -46,13 +46,19 @@ TositeSelausModel::TositeSelausModel(QObject *parent) :
 
 }
 
-int TositeSelausModel::rowCount(const QModelIndex & /* parent */) const
+int TositeSelausModel::rowCount(const QModelIndex &parent) const
 {
+    if (parent.isValid())
+        return 0;
+
     return rivit_.count();
 }
 
-int TositeSelausModel::columnCount(const QModelIndex & /* parent */) const
+int TositeSelausModel::columnCount(const QModelIndex &parent) const
 {
+    if (parent.isValid())
+        return 0;
+
     return 6;
 }
 
@@ -88,7 +94,8 @@ QVariant TositeSelausModel::headerData(int section, Qt::Orientation orientation,
 QVariant TositeSelausModel::data(const QModelIndex &index, int role) const
 {
 
-    if( !index.isValid())
+    if( !index.isValid() || index.model() != this || index.parent().isValid() ||
+            index.row() >= rowCount(QModelIndex()) || index.column() >= columnCount(QModelIndex()))
         return QVariant();
 
     bool alternateColor = index.row() % 2 == 1;

@@ -106,10 +106,10 @@ public:
     QList<int> tyyppiLista() const;
     QStringList sarjaLista() const;
 
-    int tyyppi(int rivi) const { return rivit_.at(rivi).getTyyppi();}
-    QString sarja(int rivi) const { return rivit_.at(rivi).getSarja();}
-    QString etsiTeksti(int rivi) const { return rivit_.at(rivi).getEtsi();}
-    bool huomio(int rivi) const { return rivit_.at(rivi).getHuomio() || rivit_.at(rivi).getTilioimatta();}
+    int tyyppi(int rivi) const { return rivi >= 0 && rivi < rivit_.size() ? rivit_.at(rivi).getTyyppi() : -1;}
+    QString sarja(int rivi) const { return rivi >= 0 && rivi < rivit_.size() ? rivit_.at(rivi).getSarja() : QString();}
+    QString etsiTeksti(int rivi) const { return rivi >= 0 && rivi < rivit_.size() ? rivit_.at(rivi).getEtsi() : QString();}
+    bool huomio(int rivi) const { return rivi >= 0 && rivi < rivit_.size() && (rivit_.at(rivi).getHuomio() || rivit_.at(rivi).getTilioimatta());}
 
 public slots:
     void lataa(const QDate& alkaa, const QDate& loppuu, int tila = KIRJANPIDOSSA);

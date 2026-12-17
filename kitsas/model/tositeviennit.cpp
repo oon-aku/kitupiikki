@@ -82,7 +82,8 @@ int TositeViennit::columnCount(const QModelIndex &parent) const
 
 QVariant TositeViennit::data(const QModelIndex &index, int role) const
 {
-    if (!index.isValid())
+    if (!index.isValid() || index.model() != this || index.parent().isValid() ||
+            index.row() >= rowCount() || index.column() >= columnCount())
         return QVariant();
 
     TositeVienti rivi = vienti(index.row());
@@ -265,7 +266,9 @@ QVariant TositeViennit::data(const QModelIndex &index, int role) const
 
 bool TositeViennit::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if( !muokattavissa())
+    if( !index.isValid() || index.model() != this || index.parent().isValid() ||
+            index.row() >= rowCount() || index.column() >= columnCount() ||
+            !muokattavissa())
         return false;
 
     if (data(index, role) != value) {
@@ -397,7 +400,8 @@ bool TositeViennit::setData(const QModelIndex &index, const QVariant &value, int
 
 Qt::ItemFlags TositeViennit::flags(const QModelIndex &index) const
 {
-    if (!index.isValid())
+    if (!index.isValid() || index.model() != this || index.parent().isValid() ||
+            index.row() >= rowCount() || index.column() >= columnCount())
         return Qt::NoItemFlags;
 
     TositeVienti rivi = vienti(index.row());
@@ -420,8 +424,11 @@ Qt::ItemFlags TositeViennit::flags(const QModelIndex &index) const
     return Qt::ItemIsEnabled;
 }
 
-bool TositeViennit::insertRows(int row, int count, const QModelIndex & /* parent */)
+bool TositeViennit::insertRows(int row, int count, const QModelIndex &parent)
 {
+    if (parent.isValid() || count <= 0 || row < 0 || row > rowCount())
+        return false;
+
     for(int i=0; i < count; i++)
         lisaaVienti(row);
     return true;
@@ -430,13 +437,17 @@ bool TositeViennit::insertRows(int row, int count, const QModelIndex & /* parent
 
 bool TositeViennit::removeRows(int row, int count, const QModelIndex &parent)
 {
-    beginRemoveRows(parent, row, row + count - 1);
+    if (parent.isValid() || count <= 0 || row < 0 ||
+            count > rowCount() - row)
+        return false;
+
+    beginRemoveRows(QModelIndex(), row, row + count - 1);
     for(int i=0; i < count; i++)
         viennit_.removeAt(row);
     endRemoveRows();
     while(row < rowCount()) {
         if(viennit_.at(row).tyyppi() == TositeVienti::ALVKIRJAUS) {
-            beginRemoveRows(parent, row, row);
+            beginRemoveRows(QModelIndex(), row, row);
             viennit_.removeAt(row);
             endRemoveRows();
         } else {
@@ -492,6 +503,9 @@ TositeVienti TositeViennit::uusi(int indeksi) const
 
 QModelIndex TositeViennit::lisaaVienti(int indeksi)
 {
+    if (indeksi < 0 || indeksi > rowCount())
+        return QModelIndex();
+
     while( viennit_.value(indeksi).tyyppi() == TositeVienti::ALVKIRJAUS)
         indeksi++;
 
@@ -509,6 +523,9 @@ TositeVienti TositeViennit::vienti(int indeksi) const
 
 void TositeViennit::asetaVienti(int indeksi, const TositeVienti &vienti)
 {
+    if (indeksi < 0 || indeksi >= rowCount())
+        return;
+
     viennit_[indeksi] = vienti;
     if( !vienti.tyyppi() )
         paivitaAalv(indeksi);
@@ -690,6 +707,9 @@ bool TositeViennit::onkoKaanteistaAlvia() const
 
 void TositeViennit::paivitaAalv(int rivi)
 {
+    if (rivi < 0 || rivi >= rowCount())
+        return;
+
     const TositeVienti& lahde = viennit_.value(rivi);
     int alvkoodi = lahde.alvKoodi();
     double prosentti = lahde.alvProsentti();
